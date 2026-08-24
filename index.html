@@ -2642,22 +2642,13 @@ function fingerExtended(
   pip
 ){
 
-  return
-
-  distance(
+  return distance(
     lm[tip],
     lm[0]
-  )
-
-  >
-
-  distance(
+  ) > distance(
     lm[pip],
     lm[0]
-  )
-
-  *
-  1.10;
+  ) * 1.10;
 
 }
 
@@ -2690,83 +2681,31 @@ function classifyGesture(lm){
     palmSize;
 
 
-  const fingers = [
+  const indexOpen =
+    fingerExtended(lm, 8, 6);
 
-    fingerExtended(
-      lm,
-      8,
-      6
-    ),
+  const middleOpen =
+    fingerExtended(lm, 12, 10);
 
-    fingerExtended(
-      lm,
-      12,
-      10
-    ),
+  const ringOpen =
+    fingerExtended(lm, 16, 14);
 
-    fingerExtended(
-      lm,
-      16,
-      14
-    ),
+  const pinkyOpen =
+    fingerExtended(lm, 20, 18);
 
-    fingerExtended(
-      lm,
-      20,
-      18
-    )
-
-  ];
-
-
-  const extendedCount =
-
-    fingers.filter(
-      Boolean
-    ).length;
+  const extendedCount = [
+    indexOpen,
+    middleOpen,
+    ringOpen,
+    pinkyOpen
+  ].filter(Boolean).length;
 
 
   /*
-    HEART
-  */
-
-  if(
-    pinch
-    <
-    .58
-    &&
-    extendedCount
-    <=
-    2
-  ){
-
-    return 0;
-
-  }
-
-
-  /*
-    FIST
-  */
-
-  if(
-    extendedCount
-    ===
-    0
-    &&
-    pinch
-    >
-    .35
-  ){
-
-    return 1;
-
-  }
-
-
-  /*
-    OPEN PALM
-  */
+   * 1. 张开手掌 ✋
+   * 四根手指至少 3 根伸直
+   * -> 粒子爆炸
+   */
 
   if(
     extendedCount
@@ -2775,6 +2714,51 @@ function classifyGesture(lm){
   ){
 
     return 2;
+
+  }
+
+
+  /*
+   * 2. 握拳 ✊
+   * 四根手指基本全部收拢
+   * -> 土星
+   */
+
+  if(
+    extendedCount
+    ===
+    0
+    &&
+    pinch
+    >
+    .38
+  ){
+
+    return 1;
+
+  }
+
+
+  /*
+   * 3. 手指爱心 / 比心 🫰
+   * 拇指和食指非常接近，
+   * 同时中指、无名指、小指大部分收拢
+   * -> 爱心
+   */
+
+  if(
+    pinch
+    <
+    .48
+    &&
+    !middleOpen
+    &&
+    !ringOpen
+    &&
+    !pinkyOpen
+  ){
+
+    return 0;
 
   }
 
@@ -2824,7 +2808,7 @@ function stabilizeGesture(
   if(
     gestureFrames
     >=
-    3
+    4
   ){
 
     setMode(
